@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>나만의 블로그 스튜디오 (자동 재시도 적용)</title>
+<title>나만의 블로그 스튜디오</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 :root{
@@ -104,7 +104,7 @@ header p{margin:0;color:var(--muted);font-size:13px}
     <div class="logo">B</div>
     <div>
       <h1>나만의 블로그 스튜디오</h1>
-      <p>카테고리 선택 → 벤치마킹 글 넣기 → 주제 입력 → Gemini 원고·이미지 + Aside 임시저장</p>
+      <p>카테고리 선택 → 벤치마킹 글 넣기 → 주제 입력 → Gemini 원고·프롬프트 생성</p>
     </div>
     <div class="hdr-right">
       <button class="pill" id="apiKeyBtn">🔑 Gemini API 키 설정</button>
@@ -374,7 +374,6 @@ async function callGemini({ prompt, contents, jsonMode = false, imgFiles = [], o
       const data = await res.json();
       if(!res.ok){
         const msg = data.error?.message || `API 오류 (${res.status})`;
-        // 503 과부하, 429 한도 초과, 404 모델 미지원 시 다음 예비 모델로 즉시 전환
         if(res.status === 503 || res.status === 429 || res.status === 404 || msg.includes('high demand')){
           lastErr = new Error(msg);
           continue;
@@ -399,7 +398,7 @@ async function callGemini({ prompt, contents, jsonMode = false, imgFiles = [], o
   throw lastErr || new Error('모든 모델 요청이 실패했어요. 잠시 후 다시 시도해 주세요.');
 }
 
-// 최신 Gemini 네이티브 이미지 생성 호출 (gemini-2.5-flash-image)
+// 최신 Gemini 네이티브 이미지 생성 호출
 async function generateImage(promptText, isSquare){
   const key = getApiKey();
   if(!key){ $('#apiOv').classList.add('on'); throw new Error('먼저 상단에서 Gemini API 키를 설정해 주세요.'); }
@@ -407,7 +406,6 @@ async function generateImage(promptText, isSquare){
   const ratioGuide = isSquare ? '1:1 square aspect ratio' : '4:3 horizontal aspect ratio';
   const fullPrompt = `${promptText}, ${ratioGuide}, realistic photography, no text, no watermark, no letters`;
 
-  // 1순위: Gemini 네이티브 이미지 생성 모델 (generateContent 방식)
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(key)}`;
   const body = {
     contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
@@ -434,7 +432,7 @@ async function generateImage(promptText, isSquare){
   const parts = data.candidates?.[0]?.content?.parts || [];
   const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
   if(!imgPart){
-    throw new Error('이미지 데이터를 받지 못했어요. 프롬프트를 복사해 제미나이 웹에서 생성해 주세요.');
+    throw new Error('이미지 데이터를 받지 못했어요. 복사 버튼으로 프롬프트를 복사해 제미나이 웹에서 생성해 주세요.');
   }
 
   const mime = imgPart.inlineData.mimeType || 'image/png';
@@ -470,7 +468,7 @@ const CATS = {
 - "함께 보면 좋은 글" 링크 카드는 넣지 않기.
 - 효능은 "도움이 될 수 있어요"처럼 단정하지 않게, 마지막에 "개인차가 있을 수 있으니 참고만 해주세요" 정도의 짧은 안내 한 줄만.
 - 분량: 공백 제외 1,200자 이상.
-- 대표 사진(사진1) 프롬프트는 반드시 이 스타일로: 글 주제가 되는 음식 재료 "딱 하나"를 화면 가득 채운 정사각형(1:1) 클로즈업 실사 사진. 위에서 내려다본 구도(탑뷰) 또는 살짝 비스듬한 구도, 배경은 거의 안 보일 정도로 재료가 프레임을 꽉 채우기, 자연광 느낌, 사람 손이나 얼굴 없이 재료 자체만, 글자·로고·워터마크 없음. 사진2~6은 조리 과정·먹는 장면 등으로 자유롭게.`},
+- [대표 사진(사진1) 최우선 고정 규칙 — 어떤 벤치마킹 분석 내용보다도 무조건 우선 적용]: 글 주제가 되는 음식 재료 "딱 하나"만 화면 가득 채운 정사각형(1:1) 풀프레임 클로즈업 실사 사진으로 프롬프트 작성. 위에서 내려다본 구도(top-down macro) 또는 살짝 비스듬한 클로즈업, 접시·그릇·주방 배경·사람 손·글자·로고·워터마크는 절대 넣지 말고 식재료 질감과 색감이 프레임을 꽉 채우도록 밝은 자연광 실사 느낌으로 작성. 사진2~6은 조리 과정·먹는 장면 등으로 자유롭게 작성.`},
   drama:{name:'드라마·연예', sub:'띵동슉슉 · 화제 이슈', color:'var(--drama)', rules:`[드라마·연예]
 - 드라마 줄거리·등장인물·관전 포인트, 연예 스타 화제 이슈 정리.
 - 확인되지 않은 루머·사생활 추측은 쓰지 않기.
@@ -644,7 +642,7 @@ $('#copyAsideNews').onclick=()=>{
 
 function benchContext(){
   const list=urlsOf(cat); const ai=list[activeUrl[cat]];
-  if(ai && ai.analysis) return `참고 블로그: ${ai.url}\n이 블로그의 구조 분석:\n${ai.analysis}`;
+  if(ai && ai.analysis) return `참고 블로그: ${ai.url}\n이 블로그의 구조 분석 (단, 건강·웰니스 카테고리의 경우 사진 1번 썸네일만큼은 이 분석보다 카테고리 규칙의 1:1 단독 재료 풀프레임 규칙을 최우선 적용할 것):\n${ai.analysis}`;
   if(ai) return `참고 블로그 주소: ${ai.url} (아직 구조 분석 없음)`;
   return '';
 }
@@ -788,7 +786,7 @@ ${(cat==='drama'||cat==='topgol'||cat==='econ') ? `
  "titles": ["추천 제목 5개"],
  "body_html": "본문 HTML",
  "hashtags": ["해시태그 10개, # 없이"],
- "image_prompts": ["사진1~${pc} ${(cat==='drama'||cat==='topgol'||cat==='econ') ? `"__REAL_PHOTO__: ..." 형태의 한국어 검색 키워드 ${pc}개` : `영문 프롬프트 ${pc}개, 사진1은 1:1 대표, 2~${pc}은 4:3, 모두 no text`}"]
+ "image_prompts": ["사진1~${pc} ${(cat==='drama'||cat==='topgol'||cat==='econ') ? `"__REAL_PHOTO__: ..." 형태의 한국어 검색 키워드 ${pc}개` : `영문 프롬프트 ${pc}개, 사진1은 1:1 대표(건강·웰니스는 반드시 핵심 음식 재료 1종 단독 풀프레임 클로즈업, 접시·배경·손 제외), 2~${pc}은 4:3, 모두 no text`}"]
 }
 body_html 규칙:
 - 허용 태그: <p style="text-align:center">, <p style="text-align:right">, <b>, <br>, <span style="color:#색">, <span style="background-color:#색">, <span style="font-size:19px">. 제목(h태그)은 쓰지 말기.
@@ -822,7 +820,7 @@ $('#genBtn').onclick = async ()=>{
     const finalTitles = manualTitle ? [manualTitle, ...(r.titles||[])] : (r.titles||[]);
     current = { id:Date.now(), cat, topic:$('#topic').value.trim(), titles:finalTitles, pick:0, body:cleanedBody, tags:r.hashtags||[], prompts:r.image_prompts||[], genImages:{} };
     saveHist(); renderResult();
-    $('#genStatus').textContent='완료! 본문은 바로 고칠 수 있고, 아래에서 이미지도 바로 생성할 수 있어요.';
+    $('#genStatus').textContent='완료! 본문은 바로 고칠 수 있고, 아래에서 이미지 프롬프트를 복사할 수 있어요.';
   }catch(e){
     $('#result').innerHTML = '<div class="empty">⚠️ 원고 생성에 실패했어요. 잠시 후 다시 눌러 주세요.</div>';
     $('#genStatus').textContent = '오류: ' + (e.message || e);
@@ -879,7 +877,7 @@ function renderResult(){
     <div class="sec" style="margin-top:0"><h3>추천 제목 5개 · 클릭해서 대표 제목 고르기</h3><div class="titles" id="titles">${c.titles.map((t,i)=>`<button data-i="${i}" class="${i===c.pick?'on':''}">${esc(t)}</button>`).join('')}</div></div>
     <div class="sec"><h3>본문 (직접 고칠 수 있어요)</h3><div class="editor" id="editor" contenteditable="true">${cleanBody(spacedBody(stripAiSourceLines(c.body, c.prompts)))}</div></div>
     <div class="sec"><h3>해시태그 10개 <button style="padding:2px 8px;font-size:12px;margin-left:6px" id="copyTags">복사</button></h3><div class="tags">${c.tags.map(t=>`<span>#${esc(String(t).replace(/^#/,''))}</span>`).join('')}</div></div>
-    <div class="sec"><h3>사진 ${c.prompts.length}장 ${isRealPhotoCat(c)?'검색 키워드 (실제 사진)':'이미지 프롬프트 & 바로 생성'}</h3><div class="prompts">${c.prompts.map((p,i)=>{
+    <div class="sec"><h3>사진 ${c.prompts.length}장 ${isRealPhotoCat(c)?'검색 키워드 (실제 사진)':'이미지 프롬프트 & 생성'}</h3><div class="prompts">${c.prompts.map((p,i)=>{
       if(p==='__PRODUCT_LINK_IMAGE__'){
         return `<div class="prompt"><div class="prompt-top"><span class="lb">사진${i+1} 상품</span><span class="tx">상품 링크 페이지의 실제 상품 사진을 가져와서 넣기</span></div></div>`;
       }
@@ -913,7 +911,8 @@ function renderResult(){
       renderResult();
       toast(`사진${idx+1} 이미지를 생성했어요!`);
     }catch(err){
-      toast(err.message);
+      copyText(p);
+      toast('결제 계정이 없어 프롬프트를 자동 복사했어요! 제미나이 웹에 붙여넣어 주세요.');
       b.disabled = false; b.textContent = '이미지 생성';
     }
   });
@@ -979,8 +978,7 @@ $('#asideFullBtn').onclick=()=>{
     `1) ${pageUrl} 페이지를 열고 "${c.name}" 카테고리를 확인해.`,
     `2) 주제는 "${typedTopic || ai?.topic}" 로 입력되어 있는지 확인해.`,
     `3) "새 블로그 원고 만들기" 버튼을 누르고 완료될 때까지 기다려.`,
-    `4) (AI 이미지 카테고리라면) 원고 아래 각 사진의 "이미지 생성" 버튼을 눌러 이미지를 만든 뒤 저장해 둬.`,
-    `5) "본문 복사 (색 유지)" 버튼을 누른 뒤 네이버 블로그 새 글 쓰기를 열어 제목과 본문, 저장한 사진, 해시태그를 넣고 임시저장만 해줘.`
+    `4) "본문 복사 (색 유지)" 버튼을 누른 뒤 네이버 블로그 새 글 쓰기를 열어 제목과 본문, 해시태그를 넣고 임시저장만 해줘.`
   ];
   copyText(steps.join('\n'));
   $('#asideFullHint').textContent='복사됐어요. Aside 프롬프트 창에 붙여넣어 실행해 주세요.';
