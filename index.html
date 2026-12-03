@@ -399,34 +399,46 @@ async function callGemini({ prompt, contents, jsonMode = false, imgFiles = [], o
   throw lastErr || new Error('모든 모델 요청이 실패했어요. 잠시 후 다시 시도해 주세요.');
 }
 
-// Gemini 이미지 생성 호출 (Imagen 3 + 무료 등급 예외 처리)
+// 최신 Gemini 네이티브 이미지 생성 호출 (gemini-2.5-flash-image)
 async function generateImage(promptText, isSquare){
   const key = getApiKey();
   if(!key){ $('#apiOv').classList.add('on'); throw new Error('먼저 상단에서 Gemini API 키를 설정해 주세요.'); }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(key)}`;
+
+  const ratioGuide = isSquare ? '1:1 square aspect ratio' : '4:3 horizontal aspect ratio';
+  const fullPrompt = `${promptText}, ${ratioGuide}, realistic photography, no text, no watermark, no letters`;
+
+  // 1순위: Gemini 네이티브 이미지 생성 모델 (generateContent 방식)
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(key)}`;
   const body = {
-    instances: [{ prompt: promptText + ', no text, no watermark, no letters' }],
-    parameters: {
-      sampleCount: 1,
-      aspectRatio: isSquare ? '1:1' : '4:3'
+    contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+    generationConfig: {
+      responseModalities: ['IMAGE']
     }
   };
+
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
   const data = await res.json();
+
   if(!res.ok){
     const msg = data.error?.message || '';
     if(msg.includes('billing') || msg.includes('quota') || res.status === 403 || res.status === 429){
-      throw new Error('무료 API 한도 초과 또는 결제 계정이 필요해요. 프롬프트를 복사해 제미나이 웹에서 생성하거나 Aside 지시서를 이용해 주세요!');
+      throw new Error('무료 API 한도 초과 또는 결제 계정이 필요해요. 복사 버튼으로 프롬프트를 복사해 제미나이 웹에서 생성해 주세요!');
     }
     throw new Error(msg || '이미지 생성에 실패했어요.');
   }
-  const b64 = data.predictions?.[0]?.bytesBase64Encoded;
-  if(!b64) throw new Error('이미지 데이터를 받지 못했어요.');
-  return `data:image/png;base64,${b64}`;
+
+  const parts = data.candidates?.[0]?.content?.parts || [];
+  const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+  if(!imgPart){
+    throw new Error('이미지 데이터를 받지 못했어요. 프롬프트를 복사해 제미나이 웹에서 생성해 주세요.');
+  }
+
+  const mime = imgPart.inlineData.mimeType || 'image/png';
+  return `data:${mime};base64,${imgPart.inlineData.data}`;
 }
 
 const COMMON = `[모든 글 공통]
