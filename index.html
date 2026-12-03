@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>나만의 블로그 스튜디오 (Gemini)</title>
+<title>나만의 블로그 스튜디오 (Gemini 업그레이드)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 :root{
@@ -70,8 +70,8 @@ header p{margin:0;color:var(--muted);font-size:13px}
 .prompt .lb{flex:none;font-weight:700;font-size:12px;background:#f1efe9;border-radius:6px;padding:2px 8px}
 .prompt .tx{flex:1;word-break:break-word}
 .prompt button{flex:none;padding:4px 10px;font-size:12px}
-.gen-img-box{display:flex;align-items:center;gap:10px;margin-top:4px}
-.gen-img-box img{max-width:180px;border-radius:8px;border:1px solid var(--line)}
+.gen-img-box{display:flex;align-items:center;gap:12px;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
+.gen-img-box img{max-width:160px;border-radius:8px;border:1px solid var(--line)}
 .sec{margin-top:16px}
 .sec h3{font-size:13.5px;margin:0 0 8px;color:#444}
 .empty{color:var(--muted);font-size:14px;text-align:center;padding:40px 10px}
@@ -104,7 +104,7 @@ header p{margin:0;color:var(--muted);font-size:13px}
     <div class="logo">B</div>
     <div>
       <h1>나만의 블로그 스튜디오</h1>
-      <p>카테고리 선택 → 벤치마킹 글 넣기 → 주제 입력 → Gemini가 원고·이미지 작성</p>
+      <p>카테고리 선택 → 벤치마킹 글 넣기 → 주제 입력 → Gemini 원고·이미지 + Aside 임시저장</p>
     </div>
     <div class="hdr-right">
       <button class="pill" id="apiKeyBtn">🔑 Gemini API 키 설정</button>
@@ -147,7 +147,7 @@ header p{margin:0;color:var(--muted);font-size:13px}
             <input type="text" id="shopCatKw" placeholder="카테고리 (예: 캠핑용품, 주방가전) — 비워두면 전체에서 찾아요" style="flex:1">
             <button class="primary" id="copyAsideBrandConnect" style="white-space:nowrap">Aside로 상품 자동 추천</button>
           </div>
-          <div class="hint" id="asideBrandConnectHint" style="margin:6px 0 0">브랜드커넥트에서 (카테고리를 적으면 그 카테고리 안에서) 리뷰 5,000개 이상·10만원 미만·재구매율 높은 상품을 찾아서 이 링크 칸에 자동으로 넣어줘요.</div>
+          <div class="hint" id="asideBrandConnectHint" style="margin:6px 0 0">브랜드커넥트에서 리뷰 5,000개 이상·10만원 미만·재구매율 높은 상품을 찾아서 이 링크 칸에 자동으로 넣어줘요.</div>
         </div>
         <div id="econBox" style="display:none">
           <div class="hint" style="margin-top:14px">이 글의 소재가 되는 뉴스기사를 붙여넣어주세요. 발표 내용·날짜·금액·대상 같은 핵심 사실만 2~5줄로 간추려서 넣으면 더 정확한 글이 나와요.</div>
@@ -158,7 +158,7 @@ header p{margin:0;color:var(--muted);font-size:13px}
           <div class="aside-steps" style="margin-top:14px">
             <b>📰 기사·자료 찾아서 사실 근거로 쓰기</b>
             <div class="hint" style="margin:6px 0">최신 소식(시즌2 확정 여부·방영일·캐스팅 등, 탑골로드는 데뷔·히트곡·근황 등, 경제·이슈는 발표 내용·시행일·금액 등)을 반영하려면 아래 버튼으로 Aside한테 관련 기사·자료를 찾아오게 시키세요.</div>
-            <div class="hint" style="margin:0 0 6px;color:var(--ink)">먼저 "주제·키워드·상품명" 칸에 검색할 주제(예: 굿파트너 시즌2, 탑골로드는 가수·그룹 이름, 경제·이슈는 정책·이슈 이름)를 입력해 두세요.</div>
+            <div class="hint" style="margin:0 0 6px;color:var(--ink)">먼저 "주제·키워드·상품명" 칸에 검색할 주제를 입력해 두세요.</div>
             <button class="primary" id="copyAsideNews">Aside 기사 검색 지시서 복사</button>
           </div>
         </div>
@@ -183,7 +183,7 @@ header p{margin:0;color:var(--muted);font-size:13px}
             <b>Aside로 분석하기</b>
             <ol>
               <li><button class="primary" id="copyAsideBench" style="padding:5px 12px">Aside 분석 지시서 복사</button></li>
-              <li>Aside 프롬프트 창에 붙여넣고 실행해요 — 블로그를 분석하고, 이 페이지로 돌아와 아래 분석 칸까지 Aside가 직접 입력해요</li>
+              <li>Aside 프롬프트 창에 붙여넣고 실행해요 — 블로그를 분석하고 아래 분석 칸까지 Aside가 직접 입력해요</li>
               <li>혹시 Aside가 입력을 안 했다면, 대화 결과를 복사해서 아래 칸에 직접 붙여넣어도 돼요</li>
             </ol>
           </div>
@@ -213,7 +213,7 @@ header p{margin:0;color:var(--muted);font-size:13px}
 
       <label class="hint" style="display:flex;align-items:center;gap:6px;margin-top:10px;cursor:pointer">
         <input type="checkbox" id="saveTokens" style="width:auto;margin:0" checked>
-        빠른 모델 사용 (gemini-2.5-flash · 해제 시 gemini-2.5-pro 사용)
+        빠른 모델 사용 (gemini-3-flash-preview · 해제 시 gemini-3-pro-preview 사용)
       </label>
       <button class="primary big" id="genBtn">새 블로그 원고 만들기</button>
       <div class="status" id="genStatus" style="margin-top:8px;text-align:center"></div>
@@ -295,7 +295,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2000); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2400); }
 function esc(s){ return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 // ---- Gemini API 키 관리 ----
@@ -320,7 +320,6 @@ $('#apiClear').onclick = ()=>{
 };
 updateApiBadge();
 
-// 파일을 base64로 변환
 function fileToInlineData(file){
   return new Promise((resolve, reject)=>{
     const r = new FileReader();
@@ -333,7 +332,7 @@ function fileToInlineData(file){
   });
 }
 
-// Gemini 텍스트/JSON 생성 호출
+// Gemini 텍스트/JSON 생성 호출 (최신 모델 적용)
 async function callGemini({ prompt, contents, jsonMode = false, imgFiles = [] }){
   const key = getApiKey();
   if(!key){ $('#apiOv').classList.add('on'); throw new Error('먼저 상단에서 Gemini API 키를 설정해 주세요.'); }
@@ -375,10 +374,10 @@ async function callGemini({ prompt, contents, jsonMode = false, imgFiles = [] })
   return text;
 }
 
-// Gemini Imagen 3 이미지 생성 호출
+// Gemini 이미지 생성 호출 (Imagen 3 + 무료 등급 예외 처리)
 async function generateImage(promptText, isSquare){
   const key = getApiKey();
-  if(!key){ $('#apiOv').classList.add('on'); throw new Error('먼저 Gemini API 키를 설정해 주세요.'); }
+  if(!key){ $('#apiOv').classList.add('on'); throw new Error('먼저 상단에서 Gemini API 키를 설정해 주세요.'); }
   const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(key)}`;
   const body = {
     instances: [{ prompt: promptText + ', no text, no watermark, no letters' }],
@@ -393,7 +392,13 @@ async function generateImage(promptText, isSquare){
     body: JSON.stringify(body)
   });
   const data = await res.json();
-  if(!res.ok) throw new Error(data.error?.message || '이미지 생성에 실패했어요.');
+  if(!res.ok){
+    const msg = data.error?.message || '';
+    if(msg.includes('billing') || msg.includes('quota') || res.status === 403 || res.status === 429){
+      throw new Error('무료 API 한도 초과 또는 결제 계정이 필요해요. 프롬프트를 복사해 제미나이 웹에서 생성하거나 Aside 지시서를 이용해 주세요!');
+    }
+    throw new Error(msg || '이미지 생성에 실패했어요.');
+  }
   const b64 = data.predictions?.[0]?.bytesBase64Encoded;
   if(!b64) throw new Error('이미지 데이터를 받지 못했어요.');
   return `data:image/png;base64,${b64}`;
@@ -866,7 +871,7 @@ function renderResult(){
       renderResult();
       toast(`사진${idx+1} 이미지를 생성했어요!`);
     }catch(err){
-      toast('이미지 생성 오류: ' + err.message);
+      toast(err.message);
       b.disabled = false; b.textContent = '이미지 생성';
     }
   });
@@ -893,25 +898,33 @@ $('#copyRich').onclick=async()=>{
 $('#copyAsidePost').onclick=()=>{
   if(!current) return;
   const c=current; const title=c.titles[c.pick]||c.topic;
+  const genImgs = c.genImages || {};
+  const hasAnyGenImg = Object.keys(genImgs).length > 0;
   const aiPrompts = (c.prompts||[]).filter(p=>p!=='__PRODUCT_LINK_IMAGE__' && !isRealPhoto(p));
   const realPrompts = (c.prompts||[]).filter(isRealPhoto);
   const linkSlot = (c.prompts||[]).findIndex(p=>p==='__PRODUCT_LINK_IMAGE__');
-  const photoList = (c.prompts||[]).map((p,i)=>(p==='__PRODUCT_LINK_IMAGE__'||isRealPhoto(p))?null:`사진${i+1} (${i===0?'1:1':'4:3'}, 글자 없이): ${p}`).filter(Boolean).join('\n');
+  const photoList = (c.prompts||[]).map((p,i)=>{
+    if(p==='__PRODUCT_LINK_IMAGE__'||isRealPhoto(p)) return null;
+    if(genImgs[i]) return `사진${i+1}: 대시보드에 이미 생성됨 (새로 만들지 말고 대시보드의 "⬇️ 이미지 저장"을 눌러 다운로드해 넣어줘)`;
+    return `사진${i+1} (${i===0?'1:1':'4:3'}, 글자 없이): ${p}`;
+  }).filter(Boolean).join('\n');
   const realPhotoList = (c.prompts||[]).map((p,i)=>isRealPhoto(p)?`사진${i+1}${i===0?' (대표, 인물 위주)':''}: ${realPhotoText(p)}`:null).filter(Boolean).join('\n');
   const link = $('#shopLink').value.trim();
+
   const t=`네이버 블로그 에디터를 열어서 새 글 쓰기로 들어가.
 제목에 "${title}" 를 입력해.
 그 다음 바로 본문을 붙여넣지 말고 잠깐 멈춰. 내가 "복사했어" 또는 "붙여넣어"라고 말하면, 그때 클립보드에 있는 내용을 본문 칸에 그대로 붙여넣어(서식·글자색 유지). 아래는 참고용 본문 텍스트야:
 """
 ${plainBody()}
 """
-본문 중간에 [사진1]~[사진${(c.prompts||[]).length}] 자리가 있을 거야.${aiPrompts.length? ` AI 사진은 아래 프롬프트로 만들어서 점선 박스와 [사진n] 글자를 지우고 넣어줘:
-${photoList}`:''}
+본문 중간에 [사진1]~[사진${(c.prompts||[]).length}] 자리가 있을 거야.${aiPrompts.length? ` AI 사진 처리 방법${hasAnyGenImg?' (이미 대시보드에 생성된 사진은 제미나이 새 탭을 열지 말고 바로 저장해서 써!)':''}:
+${photoList}
+점선 박스와 [사진n] 글자를 먼저 지운 뒤 사진을 넣어줘.` : ''}
 ${realPrompts.length? ` 실제 사진은 아래 검색어로 찾아서(조선일보 계열 제외) 점선 박스와 [사진n] 글자를 지우고 넣고, 아래 "출처: " 칸을 채워줘:
 ${realPhotoList}`:''}
 ${linkSlot>=0 && link? `[사진${linkSlot+1}]은 ${link} 페이지의 대표 상품 이미지를 넣어줘.` : ''}
 해시태그로 ${c.tags.slice(0,10).map(t=>'#'+String(t).replace(/^#/,'')).join(' ')} 를 입력하고, 절대 발행하지 말고 임시저장만 해줘.`;
-  copyText(t); toast('Aside 임시저장 지시서를 복사했어요');
+  copyText(t); toast('토큰 절약형 Aside 임시저장 지시서를 복사했어요');
 };
 
 $('#asideFullBtn').onclick=()=>{
@@ -924,13 +937,14 @@ $('#asideFullBtn').onclick=()=>{
     `1) ${pageUrl} 페이지를 열고 "${c.name}" 카테고리를 확인해.`,
     `2) 주제는 "${typedTopic || ai?.topic}" 로 입력되어 있는지 확인해.`,
     `3) "새 블로그 원고 만들기" 버튼을 누르고 완료될 때까지 기다려.`,
-    `4) "본문 복사 (색 유지)" 버튼을 누른 뒤 네이버 블로그 새 글 쓰기를 열어 제목과 본문, 해시태그를 넣고 임시저장만 해줘.`
+    `4) (AI 이미지 카테고리라면) 원고 아래 각 사진의 "이미지 생성" 버튼을 눌러 이미지를 만든 뒤 저장해 둬.`,
+    `5) "본문 복사 (색 유지)" 버튼을 누른 뒤 네이버 블로그 새 글 쓰기를 열어 제목과 본문, 저장한 사진, 해시태그를 넣고 임시저장만 해줘.`
   ];
   copyText(steps.join('\n'));
   $('#asideFullHint').textContent='복사됐어요. Aside 프롬프트 창에 붙여넣어 실행해 주세요.';
 };
 
-// 보관함 (용량 제한 방지를 위해 base64 이미지는 제외하고 텍스트만 저장)
+// 보관함
 function getHist(){ return store.get('bs_hist',[]); }
 function saveHist(){
   if(!current) return;
@@ -950,7 +964,7 @@ $('#histList').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; c
 $('#histClose').onclick=()=>$('#histOv').classList.remove('on');
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('on'); }));
 
-// 채팅 (Gemini 멀티턴)
+// 채팅
 const QUICK=['제목 5개 더 추천해줘','다정한 말투로 다듬어줘','도입부 훅을 더 강하게','더 짧고 읽기 쉽게'];
 $('#quick').innerHTML=QUICK.map(q=>`<button>${q}</button>`).join('');
 $('#quick').onclick=e=>{ const b=e.target.closest('button'); if(b){ $('#chatIn').value=b.textContent; sendChat(); } };
