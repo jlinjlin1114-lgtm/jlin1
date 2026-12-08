@@ -338,8 +338,8 @@ async function callGemini({ prompt, contents, jsonMode = false, imgFiles = [], o
   if(!key){ $('#apiOv').classList.add('on'); throw new Error('먼저 상단에서 Gemini API 키를 설정해 주세요.'); }
 
   const models = $('#saveTokens').checked
-    ? ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-3-pro-preview']
-    : ['gemini-3-pro-preview', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
+    ? ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-3.1-pro-preview']
+    : ['gemini-3.1-pro-preview', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
 
   let finalContents = contents;
   if(!finalContents){
